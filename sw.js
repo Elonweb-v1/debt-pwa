@@ -1,4 +1,4 @@
-const CACHE = 'idmp-debt-v5-data-tools';
+const CACHE = 'idmp-debt-v6-data-tools';
 const ASSETS = [
   './',
   './index.html',

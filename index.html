@@ -463,19 +463,19 @@
           </select>
         </label>
         <label class="field">ยอดคงเหลือ (฿)
-          <input type="number" id="debt-balance" min="0" step="100" required>
+          <input type="number" id="debt-balance" min="0" step="any" required>
         </label>
         <label class="field">ดอกเบี้ยต่อปี (%)
-          <input type="number" id="debt-apr" min="0" max="100" step="0.1" required>
+          <input type="number" id="debt-apr" min="0" max="100" step="any" required>
         </label>
         <label class="field">ขั้นต่ำ / ค่างวด (฿)
-          <input type="number" id="debt-min" min="0" step="50" required>
+          <input type="number" id="debt-min" min="0" step="any" required>
         </label>
         <label class="field">งวดทั้งหมด (สำหรับ Flat)
-          <input type="number" id="debt-term" min="1" max="120" value="60">
+          <input type="number" id="debt-term" min="1" max="600" step="1" value="60">
         </label>
         <label class="field">ผ่อนไปแล้ว (งวด)
-          <input type="number" id="debt-paid" min="0" max="120" value="12">
+          <input type="number" id="debt-paid" min="0" max="600" step="1" value="12">
         </label>
         <div style="grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
           <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-edit" style="display:none;">ยกเลิก</button>
@@ -721,7 +721,14 @@
     } catch { return structuredClone(DEMO_STATE); }
   }
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (error) {
+      console.error("Unable to save application data", error);
+      toast("บันทึกข้อมูลในอุปกรณ์ไม่สำเร็จ พื้นที่จัดเก็บอาจเต็มหรือถูกจำกัด กรุณาส่งออก JSON สำรองข้อมูล");
+      return false;
+    }
   }
   function fmt(n) {
     return Math.round(Number(n) || 0).toLocaleString("th-TH") + " ฿";
@@ -768,6 +775,7 @@
 
   function renderPaletteDrawer() {
     const wrap = document.getElementById("palette-chips");
+    if (!wrap) return; // Palette drawer is optional in the compact UI.
     wrap.innerHTML = state.palette.map(hex =>
       `<span class="p-chip"><span class="p-dot" style="background:${hex}"></span>${hex}</span>`
     ).join("");
@@ -1175,12 +1183,19 @@
       name: document.getElementById("debt-name").value.trim(),
       type: document.getElementById("debt-type").value,
       mode: document.getElementById("debt-mode").value,
-      balance: Number(document.getElementById("debt-balance").value || 0),
-      apr: Number(document.getElementById("debt-apr").value || 0),
-      minPay: Number(document.getElementById("debt-min").value || 0),
+      balance: Number(document.getElementById("debt-balance").value),
+      apr: Number(document.getElementById("debt-apr").value),
+      minPay: Number(document.getElementById("debt-min").value),
       term: Number(document.getElementById("debt-term").value || 60),
       paid: Number(document.getElementById("debt-paid").value || 0)
     };
+    if (!item.name || ![item.balance, item.apr, item.minPay, item.term, item.paid].every(Number.isFinite) ||
+        item.balance < 0 || item.apr < 0 || item.apr > 100 || item.minPay < 0 ||
+        item.term < 1 || item.term > 600 || !Number.isInteger(item.term) ||
+        item.paid < 0 || item.paid > item.term || !Number.isInteger(item.paid)) {
+      toast("กรุณาตรวจสอบข้อมูล: งวดทั้งหมด 1–600 และงวดที่ผ่อนแล้วต้องไม่เกินงวดทั้งหมด");
+      return;
+    }
     if (editingId) {
       state.debts = state.debts.map(d => d.id === editingId ? item : d);
       editingId = null;
@@ -1251,7 +1266,26 @@
     } catch(err){toast(err.message||"อ่านไฟล์ CSV ไม่สำเร็จ");} e.target.value="";
   });
   function downloadFile(content,name,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  function validateAndApply(parsed){if(!parsed||typeof parsed!=="object"||!Array.isArray(parsed.debts)||!parsed.cashflow)throw new Error("รูปแบบไฟล์สำรองไม่ถูกต้อง");if(!confirm("กู้คืนข้อมูลจากไฟล์นี้? ข้อมูลปัจจุบันจะถูกแทนที่"))return;state={...structuredClone(DEMO_STATE),...parsed};saveState();renderAll();}
+  function validateAndApply(parsed) {
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.debts) ||
+        !parsed.cashflow || typeof parsed.cashflow !== "object") {
+      throw new Error("รูปแบบไฟล์สำรองไม่ถูกต้อง");
+    }
+    const validDebts = parsed.debts.every(d => d && typeof d.name === "string" && d.name.trim() &&
+      [d.balance, d.apr, d.minPay].every(v => Number.isFinite(Number(v)) && Number(v) >= 0) &&
+      Number(d.apr) <= 100 && ["flat", "reducing"].includes(d.mode));
+    const validCashflow = ["income", "expense", "saving"].every(k =>
+      Number.isFinite(Number(parsed.cashflow[k])) && Number(parsed.cashflow[k]) >= 0);
+    if (!validDebts || !validCashflow) throw new Error("ข้อมูลในไฟล์สำรองไม่ครบหรือมีค่าที่ไม่ถูกต้อง");
+    if (!confirm("กู้คืนข้อมูลจากไฟล์นี้? ข้อมูลปัจจุบันจะถูกแทนที่")) return false;
+    const nextState = { ...structuredClone(DEMO_STATE), ...parsed,
+      cashflow: { ...structuredClone(DEMO_STATE.cashflow), ...parsed.cashflow } };
+    const previousState = state;
+    state = nextState;
+    if (!saveState()) { state = previousState; throw new Error("บันทึกข้อมูลที่นำเข้าไม่สำเร็จ"); }
+    renderAll();
+    return true;
+  }
   function parseCSV(text){const out=[];let row=[],cell="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&q&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"'){q=!q;}else if(c===','&&!q){row.push(cell);cell="";}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);out.push(row);row=[];cell="";}else cell+=c;}if(cell.length||row.length){row.push(cell);out.push(row);}return out;}
 
 
