@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FFD900">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<title>I Do My Plan – จัดการหนี้</title>
+<style>
+  :root {
+    /* Coolors-inspired editorial palette (default: Coolors Slate & Emerald) */
+    --bg-canvas: #F4F6F9;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #EEF2F6;
+    --bg-elevated: #F8FAFC;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --border-subtle: rgba(15, 23, 42, 0.08);
+    --border-strong: rgba(15, 23, 42, 0.16);
+    --accent: #059669;
+    --accent-hover: #047857;
+    --accent-soft: rgba(5, 150, 105, 0.12);
+    --accent-2: #2563EB;
+    --accent-2-soft: rgba(37, 99, 235, 0.12);
+    --danger: #DC2626;
+    --danger-soft: rgba(220, 38, 38, 0.12);
+    --warn: #D97706;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+    --shadow-float: 0 20px 40px -15px rgba(15, 23, 42, 0.18);
+    --radius-card: 18px;
+    --radius-control: 12px;
+    --radius-pill: 999px;
+    --font-sans: "Noto Sans Thai", "Sarabun", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg-canvas: #090D16;
+    --bg-surface: #111827;
+    --bg-subtle: #1B2436;
+    --bg-elevated: #161F30;
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --border-subtle: rgba(241, 245, 249, 0.08);
+    --border-strong: rgba(241, 245, 249, 0.16);
+    --accent: #34D399;
+    --accent-hover: #10B981;
+    --accent-soft: rgba(52, 211, 153, 0.14);
+    --accent-2: #60A5FA;
+    --accent-2-soft: rgba(96, 165, 250, 0.14);
+    --danger: #F87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --warn: #FBBF24;
+    --warn-soft: rgba(251, 191, 36, 0.14);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 28px -10px rgba(0, 0, 0, 0.5);
+    --shadow-float: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+  }
+
+  [data-theme="navy"] {
+    --bg-canvas: #0B132B;
+    --bg-surface: #132043;
+    --bg-subtle: #1C2E5C;
+    --bg-elevated: #17274F;
+    --text-primary: #F8FAFC;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --border-subtle: rgba(248, 250, 252, 0.09);
+    --border-strong: rgba(248, 250, 252, 0.2);
+    --accent: #F59E0B;
+    --accent-hover: #D97706;
+    --accent-soft: rgba(245, 158, 11, 0.16);
+    --accent-2: #38BDF8;
+    --accent-2-soft: rgba(56, 189, 248, 0.15);
+    --danger: #FB7185;
+    --danger-soft: rgba(251, 113, 133, 0.16);
+    --warn: #FBBF24;
+    --warn-soft: rgba(251, 191, 36, 0.16);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 30px -12px rgba(2, 6, 23, 0.7);
+    --shadow-float: 0 24px 48px -12px rgba(2, 6, 23, 0.8);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg-canvas); color: var(--text-primary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Subtle Godly/Mobbin editorial backdrop */
+  .bg-mesh {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(900px 420px at 12% -6%, var(--accent-soft), transparent 60%),
+      radial-gradient(760px 380px at 92% 4%, var(--accent-2-soft), transparent 58%);
+  }
+
+  .app-shell { position: relative; z-index: 1; max-width: 1240px; width: 100%; margin: 0 auto; padding: 20px 20px 64px; }
+
+  /* Topbar inspired by Mobbin & shadcn/ui */
+  .topbar {
+    position: sticky; top: 12px; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 12px 18px; border-radius: 20px;
+    background: color-mix(in srgb, var(--bg-surface) 84%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-weight: 800; font-size: 16px; letter-spacing: -0.02em;
+    box-shadow: 0 6px 16px -4px var(--accent);
+  }
+  .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; line-height: 1.2; }
+  .brand-sub { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+  .pill-offline {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-pill);
+    background: var(--accent-soft); color: var(--accent);
+  }
+
+  .controls-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .seg-group {
+    display: inline-flex; padding: 3px; border-radius: var(--radius-pill);
+    background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+  }
+  .seg-btn {
+    border: 0; background: transparent; color: var(--text-secondary); cursor: pointer;
+    padding: 5px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600;
+    transition: all 0.16s ease;
+  }
+  .seg-btn.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+
+  .swatch-row { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: var(--radius-pill); background: var(--bg-subtle); border: 1px solid var(--border-subtle); }
+  .swatch {
+    width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .swatch.active { transform: scale(1.15); border-color: var(--text-primary); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border-strong);
+    background: var(--bg-surface); color: var(--text-primary); border-radius: var(--radius-control);
+    padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+  }
+  .btn:hover { background: var(--bg-elevated); transform: translateY(-1px); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--text-secondary); }
+  .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
+  .btn-danger { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+
+  /* Tabs (21st.dev floating underline pill) */
+  .tabs {
+    margin-top: 18px; display: flex; gap: 6px; overflow-x: auto; padding: 4px;
+    border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card); scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 0 0 auto; border: 0; background: transparent; color: var(--text-secondary);
+    padding: 9px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { color: var(--text-primary); background: var(--bg-subtle); }
+  .tab-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+  /* Cards & KPI Grid */
+  .section { display: none; margin-top: 18px; animation: fadeIn 0.2s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card); padding: 18px; box-shadow: var(--shadow-card);
+  }
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-value { margin-top: 6px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .kpi-meta { margin-top: 6px; font-size: 12px; color: var(--text-secondary); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 16px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .card-title { font-size: 15px; font-weight: 700; margin: 0; }
+  .card-sub { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; }
+
+  /* Forms & Tables */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+  input, select {
+    width: 100%; padding: 9px 11px; border-radius: 11px; border: 1px solid var(--border-strong);
+    background: var(--bg-elevated); color: var(--text-primary); font-size: 13px; font-family: inherit;
+    outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border-subtle); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+  th { font-size: 11.5px; font-weight: 700; color: var(--text-muted); background: var(--bg-subtle); text-transform: uppercase; letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; font-family: var(--font-mono); font-size: 12.5px; }
+
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-pill);
+    font-size: 11px; font-weight: 700; background: var(--bg-subtle); color: var(--text-secondary);
+  }
+  .badge-flat { background: var(--warn-soft); color: var(--warn); }
+  .badge-red { background: var(--danger-soft); color: var(--danger); }
+  .badge-green { background: var(--accent-soft); color: var(--accent); }
+
+  canvas { width: 100%; height: 260px; display: block; border-radius: 12px; }
+
+  .alert {
+    padding: 12px 14px; border-radius: 14px; font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .alert-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); }
+  .alert-ok { background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+
+  .strategy-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .strat-chip {
+    padding: 8px 14px; border-radius: var(--radius-pill); border: 1px solid var(--border-strong);
+    background: var(--bg-surface); color: var(--text-secondary); font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .strat-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .palette-drawer {
+    margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+    background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+    display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .palette-drawer.open { display: flex; }
+  .palette-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .p-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--bg-surface); border: 1px solid var(--border-subtle); font-size: 11.5px; font-family: var(--font-mono); }
+  .p-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 60;
+    padding: 11px 16px; border-radius: 14px; background: var(--text-primary); color: var(--bg-surface);
+    font-size: 13px; font-weight: 600; box-shadow: var(--shadow-float);
+    opacity: 0; transform: translateY(10px); transition: all 0.2s ease; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 640px) {
+    .app-shell { padding: 12px 12px 56px; }
+    .kpi-value { font-size: 22px; }
+  }
+
+  /* iDoMyPlan Yellow mobile redesign — presentation layer only */
+  :root {
+    --bg-canvas:#f5f5f5; --bg-surface:#ffffff; --bg-subtle:#f0f0f0; --bg-elevated:#fff;
+    --text-primary:#292929; --text-secondary:#626262; --text-muted:#929292;
+    --border-subtle:rgba(25,25,25,.08); --border-strong:rgba(25,25,25,.16);
+    --accent:#f5d400; --accent-hover:#e3c400; --accent-soft:rgba(255,217,0,.20);
+    --accent-2:#f59e0b; --accent-2-soft:rgba(245,158,11,.15);
+    --shadow-card:0 3px 14px rgba(0,0,0,.10); --shadow-float:0 12px 30px rgba(0,0,0,.18);
+    --radius-card:16px; --radius-control:12px;
+  }
+  body {background:#f4f4f4;color:#292929;padding-bottom:0}
+  .bg-mesh {display:none}
+  .app-shell {max-width:1100px;padding:18px 20px 50px}
+  .topbar {top:0;border:0;border-radius:0;background:#ffdc00;color:#262626;box-shadow:none;padding:15px 20px;margin:-18px -20px 16px;min-height:76px}
+  .brand {margin:auto;gap:10px}
+  .brand-mark {width:42px;height:42px}
+  .brand-title {font-size:19px;font-weight:800;color:#242424}
+  .brand-sub {color:#554d22}
+  .pill-offline {background:rgba(255,255,255,.55);color:#574900}
+  .controls-bar {gap:6px}
+  .data-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 auto 14px;padding:10px 12px;background:#fff;border-radius:14px;box-shadow:var(--shadow-card)}
+  .data-tools strong{font-size:13px;margin-right:4px}
+  .data-tools .btn{background:#fff;border:1px solid #e5e5e5;color:#333}
+  @media(max-width:640px){.data-tools{margin:0 -2px 12px;padding:10px;gap:7px}.data-tools strong{width:100%;text-align:center}.data-tools .btn{flex:1 1 calc(50% - 8px);min-height:40px;font-size:12px}}
+  .swatch-row,.seg-group {background:rgba(255,255,255,.45);border-color:rgba(0,0,0,.08)}
+  .tabs {margin:0 0 16px;padding:5px;background:#fff;border:0;border-radius:14px;box-shadow:var(--shadow-card);gap:3px}
+  .tab-btn {border-radius:10px;padding:10px 13px;color:#666}
+  .tab-btn.active {background:#ffdc00;color:#292929}
+  .section {margin-top:0}
+  .card {border:0;border-radius:16px;box-shadow:var(--shadow-card);padding:18px}
+  .kpi-grid {gap:12px}
+  #tab-overview .kpi-grid .card:first-child {background:#333;color:#fff}
+  #tab-overview .kpi-grid .card:first-child .kpi-label,
+  #tab-overview .kpi-grid .card:first-child .kpi-meta {color:#dedede}
+  #tab-overview .kpi-grid .card:first-child .kpi-value {color:#ffdc00;font-size:30px}
+  .kpi-label {text-transform:none;letter-spacing:0;font-size:13px}
+  .kpi-value {font-weight:800}
+  .card-title {font-size:16px}
+  .btn-primary {background:#ffdc00;border-color:#ffdc00;color:#242424}
+  .btn-primary:hover {background:#f1cf00}
+  .tab-btn:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible {outline:3px solid rgba(255,217,0,.45);outline-offset:2px}
+  .alert-ok {background:#fff8ce;color:#5b4b00;border:1px solid #f5df62}
+  .alert-warn {background:#fff0e8;color:#a13b16;border:1px solid #ffd0bd}
+  .badge-green {background:#fff3a6;color:#665500}
+  .toast {bottom:86px}
+  @media(max-width:640px) {
+    body {padding-bottom:82px}
+    .app-shell {width:100%;max-width:520px;padding:0 12px 22px}
+    .topbar {position:sticky;top:0;z-index:40;margin:0 -12px 12px;padding:12px 14px;min-height:68px;border-radius:0 0 18px 18px}
+    .brand {width:100%;justify-content:center}
+    .brand-mark {width:36px;height:36px}
+    .brand-title {font-size:16px}
+    .brand-sub {font-size:10px;justify-content:center}
+    .controls-bar {display:none}
+    .tabs {position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0 auto;width:100%;max-width:520px;height:72px;padding:6px 3px calc(6px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.12);display:flex;align-items:stretch;justify-content:space-around;gap:0;overflow-x:auto;background:#fff}
+    .tab-btn {flex:1 0 16.66%;min-width:0;padding:5px 1px 3px;border-radius:10px;font-size:10px;line-height:1.15;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+    .tab-btn .nav-icon {font-size:18px;line-height:1.1}
+    .tab-btn.active {background:#fff5b7;color:#292929}
+    .section {margin-top:0}
+    .kpi-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .kpi-grid .card {padding:14px 12px}
+    .kpi-value {font-size:19px;overflow-wrap:anywhere}
+    #tab-overview .kpi-grid .card:first-child .kpi-value {font-size:24px}
+    .kpi-label {font-size:11px}
+    .kpi-meta {font-size:10px}
+    .grid-2 {grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+    .card {padding:15px;border-radius:15px}
+    .card-head {align-items:flex-start}
+    canvas {height:220px}
+    .form-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    label.field {font-size:11px;min-width:0}
+    input,select {font-size:14px;min-width:0;padding:10px}
+    .table-wrap {max-width:100%}
+    .toast {left:12px;right:12px;bottom:88px;text-align:center}
+  }
+  @media(min-width:641px) {
+    .topbar .brand {margin:0}
+  }
+
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="ไอคอนจัดการหนี้" class="brand-mark" style="background:transparent;box-shadow:none;padding:0;">
+      <div>
+        <div class="brand-title">I Do My Plan · จัดการหนี้</div>
+        <div class="brand-sub">
+          <span class="pill-offline">Offline PWA</span>
+          <span>ไม่ต้องล็อกอิน · เก็บในเครื่อง</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <!-- Coolors-inspired presets -->
+      <div class="swatch-row" title="ชุดสีสไตล์ Coolors (กดสุ่มได้)">
+        <button class="swatch active" data-preset="emerald" style="background:#059669" title="Emerald & Slate"></button>
+        <button class="swatch" data-preset="cobalt" style="background:#2563EB" title="Cobalt & Indigo"></button>
+        <button class="swatch" data-preset="coral" style="background:#E11D48" title="Rose & Charcoal"></button>
+        <button class="swatch" data-preset="amber" style="background:#D97706" title="Amber & Navy"></button>
+        
+      </div>
+
+      <div class="seg-group" title="โหมดธีม">
+        <button class="seg-btn active" data-theme="light">สว่าง</button>
+        <button class="seg-btn" data-theme="dark">มืด</button>
+        <button class="seg-btn" data-theme="navy">กรมท่า</button>
+      </div>
+
+      <!-- Data management is available in the dedicated responsive panel below. -->
+    </div>
+  </header>
+  <section class="data-tools" aria-label="จัดการข้อมูล">
+    <strong>สำรองข้อมูล</strong>
+    <button class="btn btn-sm" id="btn-export-json">ส่งออก JSON</button>
+    <label class="btn btn-sm" for="file-import-json">นำเข้า JSON<input id="file-import-json" type="file" accept=".json,application/json" hidden></label>
+    <button class="btn btn-sm" id="btn-export-csv">ส่งออก Excel (CSV)</button>
+    <label class="btn btn-sm" for="file-import-csv">นำเข้า Excel (CSV)<input id="file-import-csv" type="file" accept=".csv,text/csv" hidden></label>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="overview">ภาพรวม</button>
+    <button class="tab-btn" data-tab="debts">รายการหนี้</button>
+    <button class="tab-btn" data-tab="cashflow">กระแสเงินสด</button>
+    <button class="tab-btn" data-tab="plan">แผนชำระ (Snowball/Avalanche/Hybrid)</button>
+    <button class="tab-btn" data-tab="whatif">What-if Simulator</button>
+    <button class="tab-btn" data-tab="flat">บัตรเครดิต &amp; Flat Rate (Rule of 78)</button>
+  </nav>
+
+  <!-- 1. OVERVIEW -->
+  <section class="section active" id="tab-overview">
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">ยอดหนี้คงเหลือรวม</div>
+        <div class="kpi-value" id="kpi-total-debt">0 ฿</div>
+        <div class="kpi-meta" id="kpi-debt-count">0 บัญชี</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">ยอดจ่ายขั้นต่ำรวม / เดือน</div>
+        <div class="kpi-value" id="kpi-min-pay">0 ฿</div>
+        <div class="kpi-meta" id="kpi-max-apr">ดอกสูงสุด 0%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">เงินคงเหลือหลังหักหนี้ขั้นต่ำ</div>
+        <div class="kpi-value" id="kpi-surplus">0 ฿</div>
+        <div class="kpi-meta" id="kpi-dti">ภาระหนี้ต่อรายรับ 0%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">คาดว่าปลดหนี้ (Avalanche)</div>
+        <div class="kpi-value" id="kpi-payoff-months">- เดือน</div>
+        <div class="kpi-meta" id="kpi-total-interest">ดอกรวมโดยประมาณ 0 ฿</div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;" id="overview-alert"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">เปรียบเทียบเส้นทางปลดหนี้</h3>
+            <p class="card-sub">Snowball vs Avalanche vs Hybrid (ยอดคงเหลือรายเดือน)</p>
+          </div>
+        </div>
+        <canvas id="canvas-overview"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">สัดส่วนหนี้แยกตามประเภท</h3>
+            <p class="card-sub">คำนวณจากยอดคงเหลือปัจจุบัน</p>
+          </div>
+        </div>
+        <canvas id="canvas-breakdown"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. DEBTS -->
+  <section class="section" id="tab-debts">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3 class="card-title">เพิ่ม / แก้ไขรายการหนี้</h3>
+          <p class="card-sub">รองรับทั้งลดต้นลดดอก (Reducing) และ Flat Rate (รถ/สินเชื่อบุคคล)</p>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="btn-reset-demo">โหลดข้อมูลตัวอย่าง</button>
+      </div>
+      <form class="form-grid" id="debt-form">
+        <input type="hidden" id="debt-id">
+        <label class="field">ชื่อบัญชีหนี้
+          <input type="text" id="debt-name" placeholder="เช่น บัตรเครดิต KBank" required>
+        </label>
+        <label class="field">ประเภท
+          <select id="debt-type">
+            <option>บัตรเครดิต</option>
+            <option>สินเชื่อบุคคล</option>
+            <option>รถยนต์</option>
+            <option>บ้าน</option>
+            <option>อื่นๆ</option>
+          </select>
+        </label>
+        <label class="field">วิธีคิดดอกเบี้ย
+          <select id="debt-mode">
+            <option value="reducing">ลดต้นลดดอก</option>
+            <option value="flat">Flat Rate</option>
+          </select>
+        </label>
+        <label class="field">ยอดคงเหลือ (฿)
+          <input type="number" id="debt-balance" min="0" step="100" required>
+        </label>
+        <label class="field">ดอกเบี้ยต่อปี (%)
+          <input type="number" id="debt-apr" min="0" max="100" step="0.1" required>
+        </label>
+        <label class="field">ขั้นต่ำ / ค่างวด (฿)
+          <input type="number" id="debt-min" min="0" step="50" required>
+        </label>
+        <label class="field">งวดทั้งหมด (สำหรับ Flat)
+          <input type="number" id="debt-term" min="1" max="120" value="60">
+        </label>
+        <label class="field">ผ่อนไปแล้ว (งวด)
+          <input type="number" id="debt-paid" min="0" max="120" value="12">
+        </label>
+        <div style="grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-edit" style="display:none;">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary btn-sm">+ บันทึกรายการหนี้</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-head">
+        <h3 class="card-title">รายการหนี้ทั้งหมด</h3>
+        <span class="badge" id="debt-table-count">0 รายการ</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ชื่อบัญชี</th>
+              <th>ประเภท</th>
+              <th>วิธีคิดดอก</th>
+              <th class="num">ยอดคงเหลือ</th>
+              <th class="num">ดอกเบี้ย/ปี</th>
+              <th class="num">ขั้นต่ำ/งวด</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="debt-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CASHFLOW -->
+  <section class="section" id="tab-cashflow">
+    <div class="grid-2" style="margin-top:0;">
+      <div class="card">
+        <h3 class="card-title">กระแสเงินสดรายเดือน</h3>
+        <p class="card-sub" style="margin-bottom:14px;">ตรวจสอบความสามารถในการจ่ายหนี้ขั้นต่ำก่อนจัดลำดับ</p>
+        <div class="form-grid">
+          <label class="field">รายรับรวม (฿/เดือน)
+            <input type="number" id="cf-income" min="0" step="500">
+          </label>
+          <label class="field">รายจ่ายคงที่/ดำรงชีพ (฿/เดือน)
+            <input type="number" id="cf-expense" min="0" step="500">
+          </label>
+          <label class="field">เงินออม/สำรองฉุกเฉิน (฿/เดือน)
+            <input type="number" id="cf-saving" min="0" step="500">
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">สรุปสถานะกระแสเงินสด</h3>
+        <div class="kpi-grid" style="margin-top:12px;grid-template-columns:1fr 1fr;">
+          <div>
+            <div class="kpi-label">หนี้ขั้นต่ำรวม</div>
+            <div class="kpi-value" style="font-size:20px;" id="cf-out-min">0 ฿</div>
+          </div>
+          <div>
+            <div class="kpi-label">เงินเหลือโปะหนี้</div>
+            <div class="kpi-value" style="font-size:20px;" id="cf-out-left">0 ฿</div>
+          </div>
+        </div>
+        <div id="cf-status" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PLAN -->
+  <section class="section" id="tab-plan">
+    <div class="card">
+      <div class="card-head" style="flex-wrap:wrap;">
+        <div>
+          <h3 class="card-title">เปรียบเทียบกลยุทธ์การชำระหนี้</h3>
+          <p class="card-sub">เลือกกลยุทธ์และเงินโปะเพิ่มต่อเดือนเพื่อดูตารางผ่อนชำระ</p>
+        </div>
+        <label class="field" style="width:190px;">เงินโปะเพิ่ม / เดือน (฿)
+          <input type="number" id="plan-extra" min="0" step="500" value="3000">
+        </label>
+      </div>
+
+      <div class="strategy-bar">
+        <button class="strat-chip active" data-strat="snowball">Snowball (ยอดเล็กก่อน)</button>
+        <button class="strat-chip" data-strat="avalanche">Avalanche (ดอกสูงก่อน)</button>
+        <button class="strat-chip" data-strat="hybrid">Hybrid (ดอกรายเดือนหนักสุด)</button>
+      </div>
+
+      <div class="kpi-grid" style="margin-bottom:14px;">
+        <div class="card" style="padding:12px;box-shadow:none;background:var(--bg-elevated);">
+          <div class="kpi-label">ระยะเวลาปลดหนี้</div>
+          <div class="kpi-value" style="font-size:20px;" id="plan-months">-</div>
+        </div>
+        <div class="card" style="padding:12px;box-shadow:none;background:var(--bg-elevated);">
+          <div class="kpi-label">ดอกเบี้ยรวม</div>
+          <div class="kpi-value" style="font-size:20px;" id="plan-interest">-</div>
+        </div>
+        <div class="card" style="padding:12px;box-shadow:none;background:var(--bg-elevated);">
+          <div class="kpi-label">ยอดจ่ายรวมทั้งหมด</div>
+          <div class="kpi-value" style="font-size:20px;" id="plan-total">-</div>
+        </div>
+      </div>
+
+      <canvas id="canvas-plan"></canvas>
+
+      <div class="table-wrap" style="margin-top:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>งวดที่</th>
+              <th class="num">จ่ายรวม</th>
+              <th class="num">ดอกเบี้ย</th>
+              <th class="num">ตัดต้น</th>
+              <th class="num">ยอดคงเหลือ</th>
+              <th>หนี้ที่ได้รับเงินโปะหลัก</th>
+            </tr>
+          </thead>
+          <tbody id="plan-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. WHAT-IF -->
+  <section class="section" id="tab-whatif">
+    <div class="grid-2" style="margin-top:0;">
+      <div class="card">
+        <h3 class="card-title">What-if Simulator</h3>
+        <p class="card-sub" style="margin-bottom:12px;">จำลองการรีไฟแนนซ์ (ลดดอกเบี้ย) โปะเพิ่ม และโบนัสก้อนเดียว</p>
+        <div class="form-grid">
+          <label class="field">โปะเพิ่ม / เดือน (฿)
+            <input type="number" id="wi-extra" min="0" step="500" value="5000">
+          </label>
+          <label class="field">ลดดอกเบี้ยทุกบัญชี (% ต่อปี)
+            <input type="number" id="wi-rate-cut" min="0" max="20" step="0.5" value="2">
+          </label>
+          <label class="field">โปะก้อนพิเศษ (฿)
+            <input type="number" id="wi-lump" min="0" step="5000" value="30000">
+          </label>
+          <label class="field">ใส่ก้อนพิเศษที่เดือนที่
+            <input type="number" id="wi-lump-month" min="1" max="120" value="6">
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">ผลลัพธ์เทียบกับฐานเดิม (Avalanche)</h3>
+        <div class="kpi-grid" style="margin-top:12px;grid-template-columns:1fr 1fr;">
+          <div>
+            <div class="kpi-label">ปลดหนี้เร็วขึ้น</div>
+            <div class="kpi-value" style="font-size:22px;color:var(--accent);" id="wi-saved-months">0 เดือน</div>
+          </div>
+          <div>
+            <div class="kpi-label">ประหยัดดอกเบี้ยได้</div>
+            <div class="kpi-value" style="font-size:22px;color:var(--accent);" id="wi-saved-int">0 ฿</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <canvas id="canvas-whatif"></canvas>
+    </div>
+  </section>
+
+  <!-- 6. FLAT RATE & RULE OF 78 -->
+  <section class="section" id="tab-flat">
+    <div class="grid-2" style="margin-top:0;">
+      <div class="card">
+        <h3 class="card-title">เครื่องคำนวณ Flat Rate &amp; Rule of 78</h3>
+        <p class="card-sub" style="margin-bottom:12px;">คำนวณดอกเบี้ยที่แท้จริง (EIR) และส่วนลดปิดบัญชีก่อนกำหนด</p>
+        <div class="form-grid">
+          <label class="field">วงเงินกู้เดิม (฿)
+            <input type="number" id="fr-principal" value="500000" min="1000" step="5000">
+          </label>
+          <label class="field">ดอกเบี้ย Flat Rate (%/ปี)
+            <input type="number" id="fr-rate" value="3.5" min="0" max="30" step="0.1">
+          </label>
+          <label class="field">จำนวนงวดทั้งหมด (เดือน)
+            <input type="number" id="fr-months" value="60" min="6" max="120">
+          </label>
+          <label class="field">ผ่อนไปแล้ว (เดือน)
+            <input type="number" id="fr-paid" value="18" min="0" max="119">
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">ผลลัพธ์ Rule of 78</h3>
+        <div class="kpi-grid" style="margin-top:12px;grid-template-columns:1fr 1fr;">
+          <div>
+            <div class="kpi-label">ค่างวด / เดือน</div>
+            <div class="kpi-value" style="font-size:20px;" id="fr-out-pmt">0 ฿</div>
+          </div>
+          <div>
+            <div class="kpi-label">ดอกเบี้ยที่แท้จริง (EIR)</div>
+            <div class="kpi-value" style="font-size:20px;" id="fr-out-eir">0%</div>
+          </div>
+          <div>
+            <div class="kpi-label">ส่วนลดดอก (Rebate)</div>
+            <div class="kpi-value" style="font-size:20px;color:var(--accent);" id="fr-out-rebate">0 ฿</div>
+          </div>
+          <div>
+            <div class="kpi-label">ยอดปิดบัญชีโดยประมาณ</div>
+            <div class="kpi-value" style="font-size:20px;" id="fr-out-payoff">0 ฿</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "idmp_offline_v2_state";
+  const PRESETS = {
+    emerald: { accent: "#F5D400", accentHover: "#E3C400", accent2: "#F59E0B", palette: ["#F5D400","#FFE66D","#F59E0B","#A7D3CA","#64748B"] },
+    cobalt:  { accent: "#2563EB", accentHover: "#1D4ED8", accent2: "#7C3AED", palette: ["#2563EB","#4F46E5","#0EA5E9","#10B981","#475569"] },
+    coral:   { accent: "#E11D48", accentHover: "#BE123C", accent2: "#F97316", palette: ["#E11D48","#F97316","#8B5CF6","#0D9488","#334155"] },
+    amber:   { accent: "#D97706", accentHover: "#B45309", accent2: "#0284C7", palette: ["#D97706","#0284C7","#16A34A","#9333EA","#64748B"] }
+  };
+
+  const DEMO_STATE = {
+    theme: "light",
+    preset: "emerald",
+    palette: [...PRESETS.emerald.palette],
+    cashflow: { income: 42000, expense: 19000, saving: 4000 },
+    strategy: "avalanche",
+    extraPayment: 3000,
+    debts: [
+      { id: "d1", name: "บัตรเครดิต KBank", type: "บัตรเครดิต", mode: "reducing", balance: 48000, apr: 16.0, minPay: 4800, term: 36, paid: 0 },
+      { id: "d2", name: "สินเชื่อบุคคล SCB", type: "สินเชื่อบุคคล", mode: "reducing", balance: 115000, apr: 22.0, minPay: 4500, term: 48, paid: 0 },
+      { id: "d3", name: "ผ่อนรถยนต์ Toyota", type: "รถยนต์", mode: "flat", balance: 320000, apr: 3.2, minPay: 8900, term: 60, paid: 18 }
+    ]
+  };
+
+  let state = loadState();
+  let currentTab = "overview";
+  let editingId = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(DEMO_STATE);
+      return { ...structuredClone(DEMO_STATE), ...JSON.parse(raw) };
+    } catch { return structuredClone(DEMO_STATE); }
+  }
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  function fmt(n) {
+    return Math.round(Number(n) || 0).toLocaleString("th-TH") + " ฿";
+  }
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  // Coolors-inspired palette generator
+  function randomHex() {
+    const h = Math.floor(Math.random() * 360);
+    const s = 62 + Math.floor(Math.random() * 20);
+    const l = 38 + Math.floor(Math.random() * 16);
+    const a = s * Math.min(l, 100 - l) / 100;
+    const f = n => {
+      const k = (n + h / 30) % 12;
+      const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+      return Math.round(255 * color / 100).toString(16).padStart(2, "0");
+    };
+    return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
+  }
+
+  function applyTheme() {
+    if (state.preset === "emerald" && state.palette && state.palette[0] === "#059669") {
+      state.palette = [...PRESETS.emerald.palette];
+      saveState();
+    }
+    document.body.setAttribute("data-theme", state.theme);
+    const p = PRESETS[state.preset] || PRESETS.emerald;
+    const primarySwatch = state.palette[0] || p.accent;
+    document.documentElement.style.setProperty("--accent", primarySwatch);
+    document.documentElement.style.setProperty("--accent-soft", primarySwatch + "22");
+    document.documentElement.style.setProperty("--accent-2", state.palette[2] || p.accent2);
+    document.documentElement.style.setProperty("--accent-2-soft", (state.palette[2] || p.accent2) + "22");
+
+    document.querySelectorAll(".seg-btn[data-theme]").forEach(b => b.classList.toggle("active", b.dataset.theme === state.theme));
+    document.querySelectorAll(".swatch").forEach(s => s.classList.toggle("active", s.dataset.preset === state.preset));
+    renderPaletteDrawer();
+  }
+
+  function renderPaletteDrawer() {
+    const wrap = document.getElementById("palette-chips");
+    wrap.innerHTML = state.palette.map(hex =>
+      `<span class="p-chip"><span class="p-dot" style="background:${hex}"></span>${hex}</span>`
+    ).join("");
+  }
+
+  // Debt payoff simulation (Snowball / Avalanche / Hybrid)
+  function simulatePlan(debts, strategy, extraMonthly = 0, rateCut = 0, lump = { month: 0, amount: 0 }) {
+    const items = debts
+      .filter(d => d.balance > 0)
+      .map(d => ({
+        ...d,
+        bal: Number(d.balance),
+        aprEff: Math.max(0, Number(d.apr) - Number(rateCut))
+      }));
+
+    if (!items.length) return { months: 0, totalInterest: 0, totalPaid: 0, schedule: [] };
+
+    const schedule = [];
+    let totalInterest = 0;
+    let totalPaid = 0;
+    let month = 0;
+    const maxMonths = 360;
+
+    while (items.some(d => d.bal > 0.5) && month < maxMonths) {
+      month++;
+      let monthPay = 0, monthInt = 0, monthPrin = 0;
+      let pool = Number(extraMonthly) || 0;
+      if (lump && lump.amount > 0 && month === Number(lump.month)) {
+        pool += Number(lump.amount);
+      }
+
+      // 1. Minimum payments + interest
+      for (const d of items) {
+        if (d.bal <= 0.5) continue;
+        const interest = d.bal * (d.aprEff / 100 / 12);
+        const minDue = Math.min(d.bal + interest, Math.max(Number(d.minPay) || 0, interest * 0.25));
+        const paid = Math.min(d.bal + interest, minDue);
+        const principalPaid = Math.max(0, paid - interest);
+        d.bal = Math.max(0, d.bal - principalPaid);
+        monthInt += interest;
+        monthPrin += principalPaid;
+        monthPay += paid;
+      }
+
+      // 2. Extra pool directed by strategy
+      const active = items.filter(d => d.bal > 0.5);
+      active.sort((a, b) => {
+        if (strategy === "snowball") return a.bal - b.bal;
+        if (strategy === "hybrid") return (b.bal * b.aprEff) - (a.bal * a.aprEff);
+        return b.aprEff - a.aprEff; // avalanche
+      });
+      const targetName = active[0] ? active[0].name : "-";
+
+      for (const d of active) {
+        if (pool <= 0) break;
+        const extra = Math.min(pool, d.bal);
+        d.bal -= extra;
+        pool -= extra;
+        monthPrin += extra;
+        monthPay += extra;
+      }
+
+      totalInterest += monthInt;
+      totalPaid += monthPrin + monthInt;
+      const rem = items.reduce((s, d) => s + d.bal, 0);
+      schedule.push({ month, pay: monthPay, interest: monthInt, principal: monthPrin, remaining: rem, target: targetName });
+    }
+
+    return { months: month, totalInterest, totalPaid, schedule };
+  }
+
+  // Pure Canvas Charts
+  function drawLineChart(canvasId, seriesList, labels) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(300, rect.width || 520);
+    const h = 260;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    const isDark = state.theme !== "light";
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { top: 18, right: 16, bottom: 30, left: 66 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
+
+    const allVals = seriesList.flatMap(s => s.data);
+    const maxVal = Math.max(1000, ...allVals);
+
+    // Grid lines
+    ctx.strokeStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)";
+    ctx.lineWidth = 1;
+    ctx.fillStyle = isDark ? "#94A3B8" : "#64748B";
+    ctx.font = "11px sans-serif";
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.top + (plotH * i) / 4;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+      const val = Math.round(maxVal * (1 - i / 4));
+      ctx.fillText((val / 1000).toFixed(0) + "k", 8, y + 4);
+    }
+
+    // Series
+    seriesList.forEach(s => {
+      if (!s.data.length) return;
+      ctx.beginPath();
+      s.data.forEach((v, idx) => {
+        const x = pad.left + (plotW * idx) / Math.max(1, s.data.length - 1);
+        const y = pad.top + plotH * (1 - v / maxVal);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    });
+
+    // Legend
+    let lx = pad.left;
+    seriesList.forEach(s => {
+      ctx.fillStyle = s.color;
+      ctx.fillRect(lx, h - 14, 10, 10);
+      ctx.fillStyle = isDark ? "#E2E8F0" : "#334155";
+      ctx.fillText(s.label, lx + 14, h - 5);
+      lx += ctx.measureText(s.label).width + 32;
+    });
+  }
+
+  function drawDonutChart(canvasId, entries) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(280, rect.width || 400);
+    const h = 260;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    const ctx = canvas.getContext("2d"); ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    const total = entries.reduce((s, e) => s + e.value, 0) || 1;
+    const cx = w * 0.34, cy = h * 0.5, r = Math.min(cx - 18, cy - 22, 82);
+    let start = -Math.PI / 2;
+
+    entries.forEach((e, i) => {
+      const ang = (e.value / total) * Math.PI * 2;
+      const color = state.palette[i % state.palette.length];
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, start, start + ang);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      start += ang;
+
+      const ly = 36 + i * 26;
+      ctx.fillStyle = color;
+      ctx.fillRect(w * 0.62, ly - 9, 12, 12);
+      ctx.fillStyle = state.theme === "light" ? "#0F172A" : "#F1F5F9";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(`${e.label}: ${Math.round(e.value).toLocaleString("th-TH")} ฿`, w * 0.62 + 18, ly + 1);
+    });
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.56, 0, Math.PI * 2);
+    ctx.fillStyle = state.theme === "light" ? "#FFFFFF" : (state.theme === "navy" ? "#132043" : "#111827");
+    ctx.fill();
+  }
+
+  function renderAll() {
+    applyTheme();
+    renderDebts();
+    renderCashflow();
+    renderOverview();
+    renderPlan();
+    renderWhatIf();
+    renderFlatRate();
+  }
+
+  function renderDebts() {
+    const tbody = document.getElementById("debt-tbody");
+    document.getElementById("debt-table-count").textContent = `${state.debts.length} รายการ`;
+    tbody.innerHTML = state.debts.map(d => `
+      <tr>
+        <td><b>${esc(d.name)}</b></td>
+        <td><span class="badge">${esc(d.type)}</span></td>
+        <td><span class="badge ${d.mode === "flat" ? "badge-flat" : "badge-green"}">${d.mode === "flat" ? "Flat Rate" : "ลดต้นลดดอก"}</span></td>
+        <td class="num">${fmt(d.balance)}</td>
+        <td class="num">${Number(d.apr).toFixed(1)}%</td>
+        <td class="num">${fmt(d.minPay)}</td>
+        <td>
+          <button class="btn btn-ghost btn-sm" onclick="window.__editDebt('${d.id}')">แก้</button>
+          <button class="btn btn-danger btn-sm" onclick="window.__delDebt('${d.id}')">ลบ</button>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">ยังไม่มีรายการหนี้</td></tr>`;
+  }
+
+  function renderCashflow() {
+    document.getElementById("cf-income").value = state.cashflow.income;
+    document.getElementById("cf-expense").value = state.cashflow.expense;
+    document.getElementById("cf-saving").value = state.cashflow.saving;
+    const minSum = state.debts.reduce((s, d) => s + Number(d.minPay || 0), 0);
+    const left = Number(state.cashflow.income) - Number(state.cashflow.expense) - Number(state.cashflow.saving) - minSum;
+    document.getElementById("cf-out-min").textContent = fmt(minSum);
+    const leftEl = document.getElementById("cf-out-left");
+    leftEl.textContent = fmt(left);
+    leftEl.style.color = left < 0 ? "var(--danger)" : "var(--accent)";
+    document.getElementById("cf-status").innerHTML = left < 0
+      ? `<div class="alert alert-warn">กระแสเงินสดติดลบ ${fmt(Math.abs(left))} — ควรปรับรายจ่ายหรือเจรจาโครงสร้างหนี้ก่อน</div>`
+      : `<div class="alert alert-ok">มีเงินเหลือโปะหนี้เพิ่มเติม ${fmt(left)} / เดือน</div>`;
+  }
+
+  function renderOverview() {
+    const totalDebt = state.debts.reduce((s, d) => s + Number(d.balance || 0), 0);
+    const minSum = state.debts.reduce((s, d) => s + Number(d.minPay || 0), 0);
+    const maxApr = Math.max(0, ...state.debts.map(d => Number(d.apr || 0)));
+    const surplus = Number(state.cashflow.income) - Number(state.cashflow.expense) - Number(state.cashflow.saving) - minSum;
+    const dti = state.cashflow.income > 0 ? Math.round((minSum / state.cashflow.income) * 100) : 0;
+
+    const snow = simulatePlan(state.debts, "snowball", state.extraPayment);
+    const ava  = simulatePlan(state.debts, "avalanche", state.extraPayment);
+    const hyb  = simulatePlan(state.debts, "hybrid", state.extraPayment);
+
+    document.getElementById("kpi-total-debt").textContent = fmt(totalDebt);
+    document.getElementById("kpi-debt-count").textContent = `${state.debts.length} บัญชี`;
+    document.getElementById("kpi-min-pay").textContent = fmt(minSum);
+    document.getElementById("kpi-max-apr").textContent = `ดอกสูงสุด ${maxApr.toFixed(1)}%`;
+    document.getElementById("kpi-surplus").textContent = fmt(surplus);
+    document.getElementById("kpi-dti").textContent = `ภาระหนี้ต่อรายรับ ${dti}%`;
+    document.getElementById("kpi-payoff-months").textContent = `${ava.months} เดือน`;
+    document.getElementById("kpi-total-interest").textContent = `ดอกรวมโดยประมาณ ${fmt(ava.totalInterest)}`;
+
+    document.getElementById("overview-alert").innerHTML = surplus < 0
+      ? `<div class="alert alert-warn">คำเตือน: รายรับหลังหักรายจ่ายและเงินออมไม่พอจ่ายหนี้ขั้นต่ำ (ขาด ${fmt(Math.abs(surplus))})</div>`
+      : `<div class="alert alert-ok">สถานะพร้อมวางแผน: แนะนำกลยุทธ์ Avalanche ประหยัดดอกเบี้ยสูงสุด</div>`;
+
+    const maxLen = Math.max(snow.schedule.length, ava.schedule.length, hyb.schedule.length, 1);
+    const pick = (arr, i) => arr[i] ? arr[i].remaining : 0;
+    const idxList = Array.from({ length: maxLen }, (_, i) => i);
+    drawLineChart("canvas-overview", [
+      { label: "Snowball", color: state.palette[2] || "#2563EB", data: idxList.map(i => pick(snow.schedule, i)) },
+      { label: "Avalanche", color: state.palette[0] || "#059669", data: idxList.map(i => pick(ava.schedule, i)) },
+      { label: "Hybrid", color: state.palette[3] || "#D97706", data: idxList.map(i => pick(hyb.schedule, i)) }
+    ]);
+
+    const byType = {};
+    state.debts.forEach(d => { byType[d.type] = (byType[d.type] || 0) + Number(d.balance || 0); });
+    drawDonutChart("canvas-breakdown", Object.entries(byType).map(([label, value]) => ({ label, value })));
+  }
+
+  function renderPlan() {
+    document.getElementById("plan-extra").value = state.extraPayment;
+    document.querySelectorAll(".strat-chip").forEach(c => c.classList.toggle("active", c.dataset.strat === state.strategy));
+    const res = simulatePlan(state.debts, state.strategy, state.extraPayment);
+    document.getElementById("plan-months").textContent = `${res.months} เดือน`;
+    document.getElementById("plan-interest").textContent = fmt(res.totalInterest);
+    document.getElementById("plan-total").textContent = fmt(res.totalPaid);
+
+    drawLineChart("canvas-plan", [
+      { label: `ยอดคงเหลือ (${state.strategy})`, color: state.palette[0] || "#059669", data: res.schedule.map(r => r.remaining) }
+    ]);
+
+    document.getElementById("plan-tbody").innerHTML = res.schedule.slice(0, 60).map(r => `
+      <tr>
+        <td>${r.month}</td>
+        <td class="num">${fmt(r.pay)}</td>
+        <td class="num">${fmt(r.interest)}</td>
+        <td class="num">${fmt(r.principal)}</td>
+        <td class="num">${fmt(r.remaining)}</td>
+        <td><span class="badge">${esc(r.target)}</span></td>
+      </tr>
+    `).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">ไม่มีตารางผ่อน</td></tr>`;
+  }
+
+  function renderWhatIf() {
+    const extra = Number(document.getElementById("wi-extra").value || 0);
+    const rateCut = Number(document.getElementById("wi-rate-cut").value || 0);
+    const lumpAmt = Number(document.getElementById("wi-lump").value || 0);
+    const lumpMo = Number(document.getElementById("wi-lump-month").value || 1);
+
+    const base = simulatePlan(state.debts, "avalanche", state.extraPayment, 0, null);
+    const sim  = simulatePlan(state.debts, "avalanche", extra, rateCut, { month: lumpMo, amount: lumpAmt });
+
+    document.getElementById("wi-saved-months").textContent = `${Math.max(0, base.months - sim.months)} เดือน`;
+    document.getElementById("wi-saved-int").textContent = fmt(Math.max(0, base.totalInterest - sim.totalInterest));
+
+    const len = Math.max(base.schedule.length, sim.schedule.length, 1);
+    const idx = Array.from({ length: len }, (_, i) => i);
+    drawLineChart("canvas-whatif", [
+      { label: "ฐานเดิม", color: "#94A3B8", data: idx.map(i => base.schedule[i]?.remaining ?? 0) },
+      { label: "หลังปรับ What-if", color: state.palette[0] || "#059669", data: idx.map(i => sim.schedule[i]?.remaining ?? 0) }
+    ]);
+  }
+
+  function renderFlatRate() {
+    const P = Number(document.getElementById("fr-principal").value || 0);
+    const r = Number(document.getElementById("fr-rate").value || 0) / 100;
+    const n = Math.max(1, Number(document.getElementById("fr-months").value || 1));
+    const k = Math.min(n, Math.max(0, Number(document.getElementById("fr-paid").value || 0)));
+
+    const totalInt = P * r * (n / 12);
+    const pmt = (P + totalInt) / n;
+    // Approximate EIR
+    const eir = ((24 * totalInt) / (P * (n + 1))) * 100;
+    // Rule of 78 rebate
+    const remMonths = Math.max(0, n - k);
+    const sumAll = (n * (n + 1)) / 2;
+    const sumRem = (remMonths * (remMonths + 1)) / 2;
+    const rebate = sumAll > 0 ? totalInt * (sumRem / sumAll) : 0;
+    const payoff = Math.max(0, (P + totalInt) - k * pmt - rebate);
+
+    document.getElementById("fr-out-pmt").textContent = fmt(pmt);
+    document.getElementById("fr-out-eir").textContent = `${eir.toFixed(2)}%`;
+    document.getElementById("fr-out-rebate").textContent = fmt(rebate);
+    document.getElementById("fr-out-payoff").textContent = fmt(payoff);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  // Global actions for inline buttons
+  window.__editDebt = id => {
+    const d = state.debts.find(x => x.id === id);
+    if (!d) return;
+    editingId = id;
+    document.getElementById("debt-id").value = d.id;
+    document.getElementById("debt-name").value = d.name;
+    document.getElementById("debt-type").value = d.type;
+    document.getElementById("debt-mode").value = d.mode;
+    document.getElementById("debt-balance").value = d.balance;
+    document.getElementById("debt-apr").value = d.apr;
+    document.getElementById("debt-min").value = d.minPay;
+    document.getElementById("debt-term").value = d.term || 60;
+    document.getElementById("debt-paid").value = d.paid || 0;
+    document.getElementById("btn-cancel-edit").style.display = "inline-flex";
+    toast("กำลังแก้ไข " + d.name);
+  };
+  window.__delDebt = id => {
+    state.debts = state.debts.filter(x => x.id !== id);
+    saveState(); renderAll(); toast("ลบรายการหนี้แล้ว");
+  };
+
+  // Compact mobile navigation labels; original tab IDs and behavior remain unchanged.
+  const navPresentation = {
+    overview: ["◉", "ภาพรวม"], debts: ["▤", "รายการหนี้"],
+    cashflow: ["฿", "เงินสด"], plan: ["◎", "แผนชำระ"],
+    whatif: ["▥", "จำลอง"], flat: ["▣", "Flat Rate"]
+  };
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    const item = navPresentation[btn.dataset.tab];
+    if (item) btn.innerHTML = `<span class="nav-icon" aria-hidden="true">${item[0]}</span><span>${item[1]}</span>`;
+  });
+
+  // Event bindings
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentTab = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "tab-" + currentTab));
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll(".seg-btn[data-theme]").forEach(btn => {
+    btn.addEventListener("click", () => { state.theme = btn.dataset.theme; saveState(); renderAll(); });
+  });
+
+  document.querySelectorAll(".swatch").forEach(sw => {
+    sw.addEventListener("click", () => {
+      state.preset = sw.dataset.preset;
+      state.palette = [...PRESETS[state.preset].palette];
+      saveState(); renderAll();
+    });
+  });
+
+  // removed
+  ((_) => 0 && document.addEventListener("click", () => {
+    document.getElementById("palette-drawer").classList.toggle("open");
+    state.palette = Array.from({ length: 5 }, randomHex);
+    saveState(); renderAll(); toast("สุ่มชุดสีใหม่แล้ว");
+  }));
+
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space" && document.getElementById("palette-drawer").classList.contains("open") && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)) {
+      e.preventDefault();
+      state.palette = Array.from({ length: 5 }, randomHex);
+      saveState(); renderAll();
+    }
+  });
+
+  // removed
+  ((_) => 0 && document.addEventListener("click", () => {
+    navigator.clipboard?.writeText(state.palette.join(", "));
+    toast("ก๊อปปี้รหัสสีแล้ว: " + state.palette.join(", "));
+  }));
+
+  document.getElementById("debt-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const item = {
+      id: editingId || ("d" + Date.now()),
+      name: document.getElementById("debt-name").value.trim(),
+      type: document.getElementById("debt-type").value,
+      mode: document.getElementById("debt-mode").value,
+      balance: Number(document.getElementById("debt-balance").value || 0),
+      apr: Number(document.getElementById("debt-apr").value || 0),
+      minPay: Number(document.getElementById("debt-min").value || 0),
+      term: Number(document.getElementById("debt-term").value || 60),
+      paid: Number(document.getElementById("debt-paid").value || 0)
+    };
+    if (editingId) {
+      state.debts = state.debts.map(d => d.id === editingId ? item : d);
+      editingId = null;
+      document.getElementById("btn-cancel-edit").style.display = "none";
+    } else {
+      state.debts.push(item);
+    }
+    e.target.reset();
+    saveState(); renderAll(); toast("บันทึกรายการหนี้แล้ว");
+  });
+
+  document.getElementById("btn-cancel-edit").addEventListener("click", () => {
+    editingId = null;
+    document.getElementById("debt-form").reset();
+    document.getElementById("btn-cancel-edit").style.display = "none";
+  });
+
+  document.getElementById("btn-reset-demo").addEventListener("click", () => {
+    state = structuredClone(DEMO_STATE); saveState(); renderAll(); toast("โหลดข้อมูลตัวอย่างแล้ว");
+  });
+
+  ["cf-income","cf-expense","cf-saving"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+      state.cashflow.income = Number(document.getElementById("cf-income").value || 0);
+      state.cashflow.expense = Number(document.getElementById("cf-expense").value || 0);
+      state.cashflow.saving = Number(document.getElementById("cf-saving").value || 0);
+      saveState(); renderCashflow(); renderOverview();
+    });
+  });
+
+  document.querySelectorAll(".strat-chip").forEach(chip => {
+    chip.addEventListener("click", () => { state.strategy = chip.dataset.strat; saveState(); renderPlan(); });
+  });
+  document.getElementById("plan-extra").addEventListener("input", e => {
+    state.extraPayment = Number(e.target.value || 0);
+    saveState(); renderOverview(); renderPlan();
+  });
+
+  ["wi-extra","wi-rate-cut","wi-lump","wi-lump-month"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderWhatIf);
+  });
+  ["fr-principal","fr-rate","fr-months","fr-paid"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderFlatRate);
+  });
+
+  document.getElementById("btn-export-json").addEventListener("click", () => {
+    downloadFile(JSON.stringify(state, null, 2), "idomyplan-backup.json", "application/json");
+    toast("ส่งออก JSON สำเร็จ");
+  });
+  document.getElementById("file-import-json").addEventListener("change", async e => {
+    const f=e.target.files[0]; if(!f)return;
+    try { const parsed=JSON.parse(await f.text()); validateAndApply(parsed); toast("นำเข้า JSON สำเร็จ"); }
+    catch(err){toast(err.message || "ไฟล์ JSON ไม่ถูกต้อง");} e.target.value="";
+  });
+  document.getElementById("btn-export-csv").addEventListener("click", () => {
+    const cols=["id","name","type","mode","balance","apr","minPay","term","paid"];
+    const rows=[cols,...(state.debts||[]).map(d=>cols.map(k=>d[k]??""))];
+    const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    downloadFile(csv,"idomyplan-debts-excel.csv","text/csv;charset=utf-8"); toast("ส่งออก CSV สำหรับ Excel สำเร็จ");
+  });
+  document.getElementById("file-import-csv").addEventListener("change", async e=>{
+    const f=e.target.files[0]; if(!f)return;
+    try { const rows=parseCSV((await f.text()).replace(/^\uFEFF/,"")); if(rows.length<2)throw new Error("ไม่พบรายการหนี้ในไฟล์ CSV");
+      const headers=rows[0].map(x=>x.trim()); const required=["name","balance"]; if(!required.every(k=>headers.includes(k)))throw new Error("CSV ต้องมีคอลัมน์ name และ balance");
+      const imported=rows.slice(1).filter(r=>r.some(v=>v.trim())).map((r,i)=>{const o={};headers.forEach((h,j)=>o[h]=r[j]??"");return {id:o.id||"csv_"+Date.now()+"_"+i,name:o.name,type:o.type||"อื่น ๆ",mode:o.mode||"reducing",balance:Number(o.balance)||0,apr:Number(o.apr)||0,minPay:Number(o.minPay)||0,term:Number(o.term)||0,paid:Number(o.paid)||0};});
+      if(!confirm("นำเข้าหนี้ "+imported.length+" รายการ? รายการหนี้เดิมจะถูกแทนที่"))return;
+      state.debts=imported;saveState();renderAll();toast("นำเข้า CSV สำเร็จ");
+    } catch(err){toast(err.message||"อ่านไฟล์ CSV ไม่สำเร็จ");} e.target.value="";
+  });
+  function downloadFile(content,name,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function validateAndApply(parsed){if(!parsed||typeof parsed!=="object"||!Array.isArray(parsed.debts)||!parsed.cashflow)throw new Error("รูปแบบไฟล์สำรองไม่ถูกต้อง");if(!confirm("กู้คืนข้อมูลจากไฟล์นี้? ข้อมูลปัจจุบันจะถูกแทนที่"))return;state={...structuredClone(DEMO_STATE),...parsed};saveState();renderAll();}
+  function parseCSV(text){const out=[];let row=[],cell="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&q&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"'){q=!q;}else if(c===','&&!q){row.push(cell);cell="";}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);out.push(row);row=[];cell="";}else cell+=c;}if(cell.length||row.length){row.push(cell);out.push(row);}return out;}
+
+
+  // Inline Service Worker registration for true offline caching when served via http(s)
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  window.addEventListener("resize", () => { renderOverview(); renderPlan(); renderWhatIf(); });
+  renderAll();
+})();
+</script>
+</body>
+</html>
